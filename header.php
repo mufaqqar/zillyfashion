@@ -1,0 +1,27 @@
+<!doctype html>
+<html <?php language_attributes(); ?>>
+<head><meta charset="<?php bloginfo('charset'); ?>"><meta name="viewport" content="width=device-width, initial-scale=1"><?php wp_head(); ?></head>
+<body <?php body_class(); ?>>
+<?php wp_body_open(); ?>
+<?php $announcement=get_theme_mod('mp_announcement','Complimentary shipping on orders over $150'); if($announcement): ?>
+<div class="mp-announcement"><?php echo esc_html($announcement); ?></div>
+<?php endif; ?>
+<header class="mp-header">
+  <div class="mp-container mp-header-inner">
+    <button class="mp-menu-toggle" aria-label="<?php esc_attr_e('Open menu','maison-prestige'); ?>" aria-expanded="false">☰</button>
+    <nav class="mp-nav" aria-label="<?php esc_attr_e('Primary navigation','maison-prestige'); ?>">
+      <?php wp_nav_menu(array('theme_location'=>'primary','container'=>false,'fallback_cb'=>false,'items_wrap'=>'%3$s')); ?>
+    </nav>
+    <a class="mp-brand" href="<?php echo esc_url(home_url('/')); ?>">
+      <?php if(has_custom_logo()){the_custom_logo();}else{bloginfo('name');} ?>
+    </a>
+    <div class="mp-header-actions">
+      <a href="<?php echo esc_url(function_exists('wc_get_page_permalink')?wc_get_page_permalink('myaccount'):wp_login_url()); ?>" class="mp-account">Account</a>
+      <a href="<?php echo esc_url(home_url('/?s=&post_type=product')); ?>">Search</a>
+      <a href="<?php echo esc_url(function_exists('wc_get_cart_url')?wc_get_cart_url():home_url('/')); ?>">Bag (<span class="mp-cart-count"><?php echo esc_html(maison_prestige_cart_count()); ?></span>)</a>
+    </div>
+  </div>
+  <nav class="mp-mobile-panel" aria-label="<?php esc_attr_e('Mobile navigation','maison-prestige'); ?>">
+    <?php wp_nav_menu(array('theme_location'=>'primary','container'=>false,'fallback_cb'=>'wp_page_menu','items_wrap'=>'%3$s')); ?>
+  </nav>
+</header>
