@@ -30,15 +30,35 @@ function maison_prestige_customize($wp_customize) {
         'mp_hero_text'=>array('Hero text','Discover considered pieces designed to become part of your story.'),
         'mp_hero_button'=>array('Hero button text','DISCOVER THE COLLECTION'),
         'mp_hero_link'=>array('Hero button link',home_url('/shop/')),
+        'mp_cta1_eyebrow'=>array('CTA 1 eyebrow','LIMITED EDIT'),
+        'mp_cta1_title'=>array('CTA 1 title','The season, redefined'),
+        'mp_cta1_text'=>array('CTA 1 text','A considered edit of silhouettes made for now — and for years to come.'),
+        'mp_cta1_button'=>array('CTA 1 button text','SHOP THE EDIT'),
+        'mp_cta1_link'=>array('CTA 1 button link',home_url('/shop/')),
+        'mp_cta2_eyebrow'=>array('CTA 2 eyebrow','THE SIGNATURE COLLECTION'),
+        'mp_cta2_title'=>array('CTA 2 title','Made to be lived in'),
+        'mp_cta2_text'=>array('CTA 2 text','Effortless pieces crafted with intention — from quiet mornings to unforgettable evenings.'),
+        'mp_cta2_button'=>array('CTA 2 button text','DISCOVER MORE'),
+        'mp_cta2_link'=>array('CTA 2 button link',home_url('/shop/')),
+        'mp_review_1_text'=>array('Review 1 text','The quality is exceptional. Every piece feels considered and beautifully made — I reach for them again and again.'),
+        'mp_review_1_name'=>array('Review 1 name','Sophie L.'),
+        'mp_review_1_meta'=>array('Review 1 meta','Verified customer'),
+        'mp_review_2_text'=>array('Review 2 text','Elegant, timeless, and so comfortable. My order arrived beautifully packaged and exceeded every expectation.'),
+        'mp_review_2_name'=>array('Review 2 name','Amélie R.'),
+        'mp_review_2_meta'=>array('Review 2 meta','Verified customer'),
+        'mp_review_3_text'=>array('Review 3 text','Finally a brand that understands understated luxury. The fit is perfect and the fabrics feel incredible.'),
+        'mp_review_3_name'=>array('Review 3 name','Clara M.'),
+        'mp_review_3_meta'=>array('Review 3 meta','Verified customer'),
         'mp_editorial_title'=>array('Editorial title','The art of getting dressed'),
         'mp_editorial_text'=>array('Editorial text','Thoughtful silhouettes, beautiful textures and enduring essentials.'),
         'mp_newsletter_title'=>array('Newsletter title','A more considered wardrobe'),
     );
     foreach($fields as $id=>$data){
         $wp_customize->add_setting($id,array('default'=>$data[1],'sanitize_callback'=>'sanitize_text_field'));
-        $wp_customize->add_control($id,array('label'=>__($data[0],'maison-prestige'),'section'=>'mp_home','type'=>'text'));
+        $control_type = (strpos($id,'review_') !== false && substr($id,-5) === '_text') ? 'textarea' : 'text';
+        $wp_customize->add_control($id,array('label'=>__($data[0],'maison-prestige'),'section'=>'mp_home','type'=>$control_type));
     }
-    foreach(array('mp_hero_image'=>'Hero image','mp_editorial_image'=>'Editorial image') as $id=>$label){
+    foreach(array('mp_hero_image'=>'Hero image','mp_cta1_image'=>'CTA 1 image','mp_cta2_image'=>'CTA 2 image','mp_editorial_image'=>'Editorial image') as $id=>$label){
         $wp_customize->add_setting($id,array('sanitize_callback'=>'absint'));
         $wp_customize->add_control(new WP_Customize_Media_Control($wp_customize,$id,array('label'=>__($label,'maison-prestige'),'section'=>'mp_home','mime_type'=>'image')));
     }
