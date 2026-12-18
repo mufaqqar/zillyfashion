@@ -12,8 +12,14 @@
     <nav class="mp-nav" aria-label="<?php esc_attr_e('Primary navigation','maison-prestige'); ?>">
       <?php wp_nav_menu(array('theme_location'=>'primary','container'=>false,'fallback_cb'=>false,'items_wrap'=>'%3$s')); ?>
     </nav>
-    <a class="mp-brand" href="<?php echo esc_url(home_url('/')); ?>">
-      <?php if(has_custom_logo()){the_custom_logo();}else{bloginfo('name');} ?>
+    <a class="mp-brand" href="<?php echo esc_url(home_url('/')); ?>" aria-label="<?php echo esc_attr(get_bloginfo('name')); ?>">
+      <?php
+      if(has_custom_logo()){
+          the_custom_logo();
+      }else{
+          printf('<img src="%s" alt="%s">', esc_url(get_template_directory_uri().'/assets/brand/zillyfashion-logo.svg'), esc_attr(get_bloginfo('name')));
+      }
+      ?>
     </a>
     <div class="mp-header-actions">
       <a href="<?php echo esc_url(function_exists('wc_get_page_permalink')?wc_get_page_permalink('myaccount'):wp_login_url()); ?>" class="mp-account">Account</a>

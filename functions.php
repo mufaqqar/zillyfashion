@@ -16,7 +16,8 @@ function maison_prestige_setup() {
 add_action('after_setup_theme','maison_prestige_setup');
 
 function maison_prestige_assets() {
-    wp_enqueue_style('maison-prestige-style', get_stylesheet_uri(), array(), wp_get_theme()->get('Version'));
+    wp_enqueue_style('maison-prestige-fonts', 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap', array(), null);
+    wp_enqueue_style('maison-prestige-style', get_stylesheet_uri(), array('maison-prestige-fonts'), wp_get_theme()->get('Version'));
     wp_enqueue_script('maison-prestige-main', get_template_directory_uri().'/assets/js/theme.js', array(), wp_get_theme()->get('Version'), true);
 }
 add_action('wp_enqueue_scripts','maison_prestige_assets');

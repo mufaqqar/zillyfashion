@@ -7,21 +7,24 @@ $hero_url=$hero_url?:'https://images.unsplash.com/photo-1483985988355-763728e193
 ?>
 <section class="mp-hero">
   <img src="<?php echo esc_url($hero_url); ?>" alt="<?php esc_attr_e('Fashion collection editorial','maison-prestige'); ?>" fetchpriority="high">
-  <div class="mp-container"><div class="mp-hero-content">
-    <div class="mp-eyebrow"><?php echo esc_html(get_theme_mod('mp_hero_eyebrow','THE NEW COLLECTION')); ?></div>
-    <h1><?php echo esc_html(get_theme_mod('mp_hero_title','A study in timeless elegance')); ?></h1>
-    <p><?php echo esc_html(get_theme_mod('mp_hero_text','Discover considered pieces designed to become part of your story.')); ?></p>
-    <a class="mp-button mp-button-light" href="<?php echo esc_url(get_theme_mod('mp_hero_link',home_url('/shop/'))); ?>"><?php echo esc_html(get_theme_mod('mp_hero_button','DISCOVER THE COLLECTION')); ?></a>
-  </div></div>
+  <div class="mp-hero-inner">
+    <div class="mp-hero-meta">ZILLY FASHION &nbsp;—&nbsp; LAHORE</div>
+    <div class="mp-container"><div class="mp-hero-content">
+      <div class="mp-eyebrow"><?php echo esc_html(get_theme_mod('mp_hero_eyebrow','THE NEW COLLECTION')); ?></div>
+      <h1><?php echo esc_html(get_theme_mod('mp_hero_title','A study in timeless elegance')); ?></h1>
+      <p><?php echo esc_html(get_theme_mod('mp_hero_text','Discover considered pieces designed to become part of your story.')); ?></p>
+      <a class="mp-button mp-button-light" href="<?php echo esc_url(get_theme_mod('mp_hero_link',home_url('/shop/'))); ?>"><?php echo esc_html(get_theme_mod('mp_hero_button','DISCOVER THE COLLECTION')); ?></a>
+    </div></div>
+  </div>
 </section>
 
 <section class="mp-section">
  <div class="mp-container">
-  <div class="mp-section-heading"><div class="mp-eyebrow">THE COLLECTION</div><h2>Pieces to keep</h2><p>Refined essentials and distinctive details for every day.</p></div>
+  <div class="mp-section-heading"><div class="mp-eyebrow">THE COLLECTION</div><h2>Dressed for every day</h2><p>Considered pieces for the whole family, made to be worn and loved again.</p></div>
   <div class="mp-category-grid">
-   <a class="mp-category" href="<?php echo esc_url(function_exists('wc_get_page_permalink')?wc_get_page_permalink('shop'):home_url('/shop/')); ?>"><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80" alt="Women's fashion"><span>New arrivals</span></a>
-   <a class="mp-category" href="<?php echo esc_url(home_url('/shop/')); ?>"><img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=900&q=80" alt="Contemporary clothing"><span>Ready to wear</span></a>
-   <a class="mp-category" href="<?php echo esc_url(home_url('/shop/')); ?>"><img src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=80" alt="Wardrobe essentials"><span>Wardrobe essentials</span></a>
+   <a class="mp-category" href="<?php echo esc_url(home_url('/product-category/kids/')); ?>"><img src="https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=900&q=80" alt="Kids clothing"><span>Kids</span></a>
+   <a class="mp-category" href="<?php echo esc_url(home_url('/product-category/women/')); ?>"><img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=900&q=80" alt="Women's fashion"><span>Ready to wear</span></a>
+   <a class="mp-category" href="<?php echo esc_url(home_url('/product-category/bags-purses/')); ?>"><img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=80" alt="Bags and purses"><span>Bags &amp; purses</span></a>
   </div>
  </div>
 </section>
