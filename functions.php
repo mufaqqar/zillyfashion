@@ -23,6 +23,10 @@ function maison_prestige_assets() {
     wp_enqueue_style('zk-fonts', 'https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700;800&display=swap', array(), null);
     wp_enqueue_style('maison-prestige-style', get_stylesheet_uri(), array('zk-fonts'), wp_get_theme()->get('Version'));
     wp_enqueue_script('maison-prestige-main', get_template_directory_uri().'/assets/js/theme.js', array(), wp_get_theme()->get('Version'), true);
+    wp_localize_script('maison-prestige-main','zkContact',array(
+        'ajax'=>admin_url('admin-ajax.php'),
+        'nonce'=>wp_create_nonce('zk_contact_form'),
+    ));
 }
 add_action('wp_enqueue_scripts','maison_prestige_assets');
 
@@ -129,3 +133,50 @@ function maison_prestige_widgets_init(){
     register_sidebar(array('name'=>__('Shop Sidebar','maison-prestige'),'id'=>'shop-sidebar','before_widget'=>'<div class="widget %2$s">','after_widget'=>'</div>','before_title'=>'<h3>','after_title'=>'</h3>'));
 }
 add_action('widgets_init','maison_prestige_widgets_init');
+
+/**
+ * AJAX handler for the Contact page form (logged-in and guest visitors).
+ */
+function maison_prestige_contact_form_ajax(){
+    check_ajax_referer('zk_contact_form','nonce');
+
+    // Honeypot: silently accept spam bot submissions.
+    if(!empty($_POST['website'])){
+        wp_send_json_success(array('message'=>__('Thanks! Your message has been sent. We will be in touch soon.','maison-prestige')));
+    }
+
+    $name    = isset($_POST['name']) ? sanitize_text_field(wp_unslash($_POST['name'])) : '';
+    $email   = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
+    $subject = isset($_POST['subject']) ? sanitize_text_field(wp_unslash($_POST['subject'])) : '';
+    $message = isset($_POST['message']) ? sanitize_textarea_field(wp_unslash($_POST['message'])) : '';
+
+    if($name==='' || !is_email($email) || $message===''){
+        wp_send_json_error(array('message'=>__('Please enter your name, a valid email address and a message.','maison-prestige')));
+    }
+
+    // Light per-IP throttle to reduce repeat spam.
+    $ip_key='zk_contact_'.md5(isset($_SERVER['REMOTE_ADDR'])?$_SERVER['REMOTE_ADDR']:'');
+    if(get_transient($ip_key)){
+        wp_send_json_error(array('message'=>__('Please wait a moment before sending another message.','maison-prestige')));
+    }
+    set_transient($ip_key,1,60);
+
+    $to=apply_filters('zk_contact_email','support@zillyfashion.com');
+    if(!is_email($to)) $to=get_option('admin_email');
+
+    $email_subject=sprintf(__('[%s] Contact form: %s','maison-prestige'),get_bloginfo('name'),$subject!==''?$subject:__('New enquiry','maison-prestige'));
+    $body='<p><strong>'.__('Name','maison-prestige').':</strong> '.esc_html($name).'</p>';
+    $body.='<p><strong>'.__('Email','maison-prestige').':</strong> '.esc_html($email).'</p>';
+    if($subject!=='') $body.='<p><strong>'.__('Subject','maison-prestige').':</strong> '.esc_html($subject).'</p>';
+    $body.='<p><strong>'.__('Message','maison-prestige').':</strong><br>'.nl2br(esc_html($message)).'</p>';
+
+    $headers=array('Content-Type: text/html; charset=UTF-8','Reply-To: '.$name.' <'.$email.'>');
+    if(!wp_mail($to,$email_subject,$body,$headers)){
+        delete_transient($ip_key);
+        wp_send_json_error(array('message'=>__('Sorry, your message could not be sent. Please email us directly at support@zillyfashion.com.','maison-prestige')));
+    }
+
+    wp_send_json_success(array('message'=>__('Thanks! Your message has been sent. We will be in touch soon.','maison-prestige')));
+}
+add_action('wp_ajax_zk_contact_form','maison_prestige_contact_form_ajax');
+add_action('wp_ajax_nopriv_zk_contact_form','maison_prestige_contact_form_ajax');
