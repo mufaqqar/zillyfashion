@@ -77,7 +77,6 @@ $editorial_url=$editorial_url?:$zk_img['green'];
 <section class="zk-section">
   <div class="zk-container">
     <div class="zk-section-heading zk-reveal">
-      <div class="zk-eyebrow"><?php echo zk_icon('sparkle'); ?>Shop by category</div>
       <h2>Find their next favourite</h2>
       <p>Little wardrobes, big personality. Start with the pieces they will reach for again and again.</p>
     </div>

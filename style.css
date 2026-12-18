@@ -233,19 +233,19 @@ ul,ol{margin:0;padding:0;list-style:none}
    ============================================================ */
 .zk-cat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
 .zk-cat{
-  position:relative;overflow:hidden;min-height:360px;border:3px solid var(--zk-ink);
+  position:relative;overflow:hidden;min-height:0;display:flex;flex-direction:column;border:3px solid var(--zk-ink);
   border-radius:var(--zk-radius);background:var(--zk-white);
   box-shadow:var(--zk-shadow-sm);transition:transform .3s var(--zk-ease),box-shadow .3s var(--zk-ease);
 }
 .zk-cat:hover{transform:translateY(-8px) rotate(-1deg);box-shadow:var(--zk-shadow)}
 .zk-cat:nth-child(even):hover{transform:translateY(-8px) rotate(1deg)}
-.zk-cat__img{height:270px;overflow:hidden;background:var(--zk-pink-soft)}
+.zk-cat__img{display:block;width:100%;aspect-ratio:1/1;overflow:hidden;background:var(--zk-pink-soft)}
 .zk-cat:nth-child(2) .zk-cat__img{background:var(--zk-blue-soft)}
 .zk-cat:nth-child(3) .zk-cat__img{background:var(--zk-mint-soft)}
 .zk-cat:nth-child(4) .zk-cat__img{background:var(--zk-sun-soft)}
-.zk-cat__img img{width:100%;height:100%;object-fit:cover;object-position:center top;transition:transform .6s var(--zk-ease)}
+.zk-cat__img img{width:100%;height:100%;object-fit:contain;object-position:center;transition:transform .6s var(--zk-ease)}
 .zk-cat:hover .zk-cat__img img{transform:scale(1.08)}
-.zk-cat__body{position:absolute;left:0;right:0;bottom:0;padding:16px 18px;background:var(--zk-white);border-top:3px solid var(--zk-ink);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.zk-cat__body{margin-top:auto;padding:16px 18px;background:var(--zk-white);border-top:3px solid var(--zk-ink);display:flex;align-items:center;justify-content:space-between;gap:8px}
 .zk-cat__title{display:block;font-family:var(--zk-font-heading);font-size:21px;font-weight:500;line-height:1.1;margin:0}
 .zk-cat__count{font-size:11px;font-weight:800;color:var(--zk-ink-soft);text-transform:uppercase;letter-spacing:.08em}
 .zk-cat__arrow{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--zk-sun);border:2px solid var(--zk-ink)}
@@ -276,6 +276,17 @@ ul,ol{margin:0;padding:0;list-style:none}
 .woocommerce ul.products li.product .price,.zk-price,.woocommerce-Price-amount{font-family:var(--zk-font-heading);font-size:17px;font-weight:600;color:var(--zk-pink)}
 .woocommerce ul.products li.product .price{display:block;margin-bottom:12px}
 .woocommerce ul.products li.product .button{margin-top:auto;width:100%;min-height:46px;font-size:13px;padding:10px 14px;box-shadow:none}
+/* WooCommerce can force these to display:block, which left-aligns the label. Keep it centred. */
+.woocommerce ul.products li.product .button,
+.woocommerce-page ul.products li.product .button,
+.woocommerce a.button.add_to_cart_button,
+.woocommerce a.button.product_type_variable,
+.woocommerce a.button.product_type_grouped{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+}
 .woocommerce ul.products li.product .button.added{background:var(--zk-mint);border-color:var(--zk-mint)}
 .woocommerce span.onsale{
   top:22px!important;left:22px!important;right:auto!important;
@@ -460,7 +471,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 @media(max-width:1100px){
   .zk-nav{gap:16px}.zk-nav a,.zk-header-actions a{font-size:13px}
   .zk-header-actions{gap:12px}
-  .zk-cat-grid{gap:16px}.zk-cat{min-height:320px}.zk-cat__img{height:230px}
+  .zk-cat-grid{gap:16px}
   .zk-footer-grid{grid-template-columns:1.4fr 1fr 1fr;gap:30px}
   .zk-footer-grid>div:last-child{grid-column:2/-1}
   .woocommerce ul.products{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -499,7 +510,6 @@ ul,ol{margin:0;padding:0;list-style:none}
   .zk-section{padding:64px 0}
   .zk-section-heading{margin-bottom:30px}.zk-section-heading h2{font-size:36px}
   .zk-cat-grid{grid-template-columns:1fr;gap:18px}
-  .zk-cat{min-height:0}.zk-cat__img{height:260px}
   .woocommerce ul.products,.woocommerce-page ul.products{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
   .woocommerce ul.products li.product{padding:10px;border-width:2px;border-radius:18px}
   .woocommerce ul.products li.product .woocommerce-loop-product__title{font-size:15px}
