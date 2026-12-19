@@ -1,7 +1,7 @@
 <?php get_header(); ?>
 <header class="zk-page-title">
   <div class="zk-container">
-    <div class="zk-breadcrumb"><?php bloginfo('name'); ?></div>
+    <?php if(function_exists('zk_render_breadcrumbs')) zk_render_breadcrumbs(); ?>
     <h1><?php the_title(); ?></h1>
   </div>
 </header>

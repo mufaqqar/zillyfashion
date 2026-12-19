@@ -180,3 +180,362 @@ function maison_prestige_contact_form_ajax(){
 }
 add_action('wp_ajax_zk_contact_form','maison_prestige_contact_form_ajax');
 add_action('wp_ajax_nopriv_zk_contact_form','maison_prestige_contact_form_ajax');
+
+/* ==========================
+ * SEO: meta, OG, schema, robots
+ * ========================== */
+
+function zk_has_seo_plugin(){
+    return defined('WPSEO_VERSION') || class_exists('RankMath') || defined('AIOSEO_VERSION') || defined('SEOPRESS_VERSION') || class_exists('The_SEO_Framework\\Load');
+}
+
+function zk_seo_description(){
+    $desc = '';
+    if (is_singular()) {
+        $obj = get_queried_object();
+        if ($obj && !empty($obj->post_excerpt)) {
+            $desc = $obj->post_excerpt;
+        } elseif ($obj && !empty($obj->post_content)) {
+            $desc = wp_strip_all_tags(strip_shortcodes($obj->post_content));
+        }
+    } elseif (is_category() || is_tag() || is_tax()) {
+        $desc = term_description();
+    } elseif (is_author()) {
+        $desc = get_the_author_meta('description');
+    } elseif (is_post_type_archive()) {
+        $desc = get_the_post_type_description();
+    } elseif (is_home()) {
+        $page = get_queried_object();
+        if ($page && !empty($page->post_excerpt)) $desc = $page->post_excerpt;
+    }
+    if (!$desc) $desc = get_bloginfo('description', 'display');
+    $desc = trim(preg_replace('/\s+/', ' ', wp_strip_all_tags((string)$desc)));
+    if (function_exists('mb_substr')) return mb_substr($desc, 0, 160);
+    return substr($desc, 0, 160);
+}
+
+function zk_seo_canonical(){
+    if (is_singular()) {
+        $url = get_permalink(get_queried_object_id());
+        if (is_paged()) $url = get_pagenum_link(get_query_var('paged'));
+        return $url;
+    }
+    if (is_front_page() || is_home()) return home_url('/');
+    if (is_category() || is_tag() || is_tax()) {
+        $term = get_queried_object();
+        if ($term && !is_wp_error($term)) {
+            $link = get_term_link($term);
+            if (!is_wp_error($link)) return $link;
+        }
+    }
+    if (is_post_type_archive()) {
+        $link = get_post_type_archive_link(get_post_type());
+        if ($link) return $link;
+    }
+    if (is_search()) return get_search_link();
+    global $wp;
+    return home_url(add_query_arg(array(), $wp->request ? '/'.$wp->request.'/' : '/'));
+}
+
+function zk_seo_title(){
+    if (is_front_page()) {
+        $tag = get_bloginfo('description', 'display');
+        $name = get_bloginfo('name', 'display');
+        return $tag ? ($name . ' | ' . $tag) : $name;
+    }
+    if (is_singular()) return wp_strip_all_tags(get_the_title(get_queried_object_id()));
+    if (is_category() || is_tag() || is_tax()) return wp_strip_all_tags(single_term_title('', false));
+    if (is_post_type_archive()) return wp_strip_all_tags(post_type_archive_title('', false));
+    if (is_search()) return sprintf(__('Search results for "%s"', 'maison-prestige'), get_search_query());
+    if (is_404()) return __('Page not found', 'maison-prestige');
+    return wp_strip_all_tags(wp_get_document_title());
+}
+
+function zk_seo_image(){
+    if (is_singular()) {
+        $id = get_post_thumbnail_id(get_queried_object_id());
+        if ($id) {
+            $src = wp_get_attachment_image_src($id, 'full');
+            if ($src) return $src[0];
+        }
+        if (function_exists('is_product') && is_product()) {
+            $product = wc_get_product(get_queried_object_id());
+            if ($product) {
+                $gid = $product->get_image_id();
+                if ($gid) {
+                    $src = wp_get_attachment_image_src($gid, 'full');
+                    if ($src) return $src[0];
+                }
+            }
+        }
+    }
+    $logo_id = get_theme_mod('custom_logo');
+    if ($logo_id) {
+        $src = wp_get_attachment_image_src($logo_id, 'full');
+        if ($src) return $src[0];
+    }
+    return get_template_directory_uri().'/assets/brand/zillyfashion-logo.svg';
+}
+
+function maison_prestige_seo_meta_tags(){
+    if (is_admin() || is_feed()) return;
+    $desc = zk_seo_description();
+    $canonical = esc_url(zk_seo_canonical());
+    $title = zk_seo_title();
+    $image = esc_url(zk_seo_image());
+    $type = is_singular('post') ? 'article' : ( (function_exists('is_product') && is_product()) ? 'product' : 'website');
+
+    echo "\n<!-- Zilly SEO -->\n";
+    echo '<meta name="theme-color" content="#FFD84D" />' . "\n";
+    echo '<meta name="format-detection" content="telephone=no" />' . "\n";
+
+    if (!zk_has_seo_plugin()) {
+        if ($desc) echo '<meta name="description" content="' . esc_attr($desc) . '" />' . "\n";
+        echo '<link rel="canonical" href="' . $canonical . '" />' . "\n";
+        echo '<meta property="og:locale" content="en_PK" />' . "\n";
+        echo '<meta property="og:type" content="' . esc_attr($type) . '" />' . "\n";
+        echo '<meta property="og:title" content="' . esc_attr($title) . '" />' . "\n";
+        if ($desc) echo '<meta property="og:description" content="' . esc_attr($desc) . '" />' . "\n";
+        echo '<meta property="og:url" content="' . $canonical . '" />' . "\n";
+        echo '<meta property="og:site_name" content="' . esc_attr(get_bloginfo('name')) . '" />' . "\n";
+        if ($image) echo '<meta property="og:image" content="' . $image . '" />' . "\n";
+        echo '<meta name="twitter:card" content="summary_large_image" />' . "\n";
+        echo '<meta name="twitter:title" content="' . esc_attr($title) . '" />' . "\n";
+        if ($desc) echo '<meta name="twitter:description" content="' . esc_attr($desc) . '" />' . "\n";
+        if ($image) echo '<meta name="twitter:image" content="' . $image . '" />' . "\n";
+    }
+
+    echo '<link rel="alternate" hreflang="en-PK" href="' . $canonical . '" />' . "\n";
+    echo '<link rel="alternate" hreflang="x-default" href="' . $canonical . '" />' . "\n";
+    echo "<!-- /Zilly SEO -->\n";
+}
+add_action('wp_head', 'maison_prestige_seo_meta_tags', 1);
+
+function maison_prestige_seo_robots($robots){
+    if (is_search() || is_404()) {
+        $robots['noindex'] = true;
+        $robots['follow'] = true;
+    }
+    if (function_exists('is_cart') && is_cart()) { $robots['noindex'] = true; $robots['follow'] = false; }
+    if (function_exists('is_checkout') && is_checkout()) { $robots['noindex'] = true; $robots['follow'] = false; }
+    if (function_exists('is_account_page') && is_account_page()) { $robots['noindex'] = true; $robots['follow'] = false; }
+
+    // Noindex faceted/filter/sort URLs on Woo archives to avoid crawl bloat.
+    if (!is_admin() && (is_shop() || is_product_taxonomy() || is_post_type_archive('product'))) {
+        $blocked_keys = array('orderby','min_price','max_price','rating_filter','filter_color','filter_size','swoof','per_page');
+        foreach ($_GET as $k => $v) {
+            $key = sanitize_key($k);
+            foreach ($blocked_keys as $b) {
+                if ($key === $b || strpos($key, $b) === 0 || strpos($key, 'filter_') === 0 || strpos($key, 'query_type_') === 0) {
+                    $robots['noindex'] = true;
+                    $robots['follow'] = true;
+                    break 2;
+                }
+            }
+        }
+    }
+    return $robots;
+}
+add_filter('wp_robots', 'maison_prestige_seo_robots');
+
+function zk_breadcrumb_items(){
+    $items = array();
+    $pos = 1;
+    $items[] = array('@type'=>'ListItem','position'=>$pos++,'name'=>__('Home','maison-prestige'),'item'=>home_url('/'));
+
+    if (is_front_page()) return $items;
+
+    if (function_exists('is_shop') && is_shop()) {
+        $items[] = array('@type'=>'ListItem','position'=>$pos++,'name'=>get_the_title(wc_get_page_id('shop')) ?: __('Shop','maison-prestige'),'item'=>get_permalink(wc_get_page_id('shop')));
+        return $items;
+    }
+
+    if (function_exists('is_product') && is_product()) {
+        $shop_id = function_exists('wc_get_page_id') ? wc_get_page_id('shop') : 0;
+        if ($shop_id && $shop_id > 0) {
+            $items[] = array('@type'=>'ListItem','position'=>$pos++,'name'=>get_the_title($shop_id),'item'=>get_permalink($shop_id));
+        }
+        $terms = wc_get_product_terms(get_queried_object_id(), 'product_cat', array('orderby'=>'parent','order'=>'DESC'));
+        if (!empty($terms) && !is_wp_error($terms)) {
+            $primary = $terms[0];
+            $ancestors = array_reverse(get_ancestors($primary->term_id, 'product_cat'));
+            foreach ($ancestors as $anc_id) {
+                $anc = get_term($anc_id, 'product_cat');
+                if ($anc && !is_wp_error($anc)) $items[] = array('@type'=>'ListItem','position'=>$pos++,'name'=>$anc->name,'item'=>get_term_link($anc));
+            }
+            $items[] = array('@type'=>'ListItem','position'=>$pos++,'name'=>$primary->name,'item'=>get_term_link($primary));
+        }
+        $items[] = array('@type'=>'ListItem','position'=>$pos++,'name'=>wp_strip_all_tags(get_the_title()),'item'=>get_permalink());
+        return $items;
+    }
+
+    if (is_product_category() || is_product_tag()) {
+        $shop_id = function_exists('wc_get_page_id') ? wc_get_page_id('shop') : 0;
+        if ($shop_id && $shop_id > 0) {
+            $items[] = array('@type'=>'ListItem','position'=>$pos++,'name'=>get_the_title($shop_id),'item'=>get_permalink($shop_id));
+        }
+        $term = get_queried_object();
+        if ($term && !is_wp_error($term)) {
+            $ancestors = array_reverse(get_ancestors($term->term_id, $term->taxonomy));
+            foreach ($ancestors as $anc_id) {
+                $anc = get_term($anc_id, $term->taxonomy);
+                if ($anc && !is_wp_error($anc)) $items[] = array('@type'=>'ListItem','position'=>$pos++,'name'=>$anc->name,'item'=>get_term_link($anc));
+            }
+            $items[] = array('@type'=>'ListItem','position'=>$pos++,'name'=>$term->name,'item'=>get_term_link($term));
+        }
+        return $items;
+    }
+
+    if (is_singular('post')) {
+        $blog = get_option('page_for_posts');
+        if ($blog) $items[] = array('@type'=>'ListItem','position'=>$pos++,'name'=>get_the_title($blog),'item'=>get_permalink($blog));
+        else $items[] = array('@type'=>'ListItem','position'=>$pos++,'name'=>__('Journal','maison-prestige'),'item'=>home_url('/'));
+        $cats = get_the_category();
+        if (!empty($cats)) $items[] = array('@type'=>'ListItem','position'=>$pos++,'name'=>$cats[0]->name,'item'=>get_term_link($cats[0]));
+        $items[] = array('@type'=>'ListItem','position'=>$pos++,'name'=>wp_strip_all_tags(get_the_title()),'item'=>get_permalink());
+        return $items;
+    }
+
+    if (is_page()) {
+        $ancestors = array_reverse(get_post_ancestors(get_queried_object_id()));
+        foreach ($ancestors as $anc_id) {
+            $items[] = array('@type'=>'ListItem','position'=>$pos++,'name'=>wp_strip_all_tags(get_the_title($anc_id)),'item'=>get_permalink($anc_id));
+        }
+        $items[] = array('@type'=>'ListItem','position'=>$pos++,'name'=>wp_strip_all_tags(get_the_title()),'item'=>get_permalink());
+        return $items;
+    }
+
+    if (is_category() || is_tag() || is_tax()) {
+        $term = get_queried_object();
+        if ($term && !is_wp_error($term)) $items[] = array('@type'=>'ListItem','position'=>$pos++,'name'=>$term->name,'item'=>get_term_link($term));
+        return $items;
+    }
+
+    if (is_search()) { $items[] = array('@type'=>'ListItem','position'=>$pos++,'name'=>__('Search','maison-prestige'),'item'=>get_search_link()); return $items; }
+    if (is_404()) { $items[] = array('@type'=>'ListItem','position'=>$pos++,'name'=>'404','item'=>home_url('/404/')); return $items; }
+    if (is_archive()) { $items[] = array('@type'=>'ListItem','position'=>$pos++,'name'=>wp_strip_all_tags(get_the_archive_title()),'item'=>zk_seo_canonical()); return $items; }
+
+    return $items;
+}
+
+function zk_render_breadcrumbs(){
+    if (is_front_page()) return;
+    $items = zk_breadcrumb_items();
+    if (count($items) < 2) return;
+    echo '<nav class="zk-breadcrumb" aria-label="'.esc_attr__('Breadcrumb','maison-prestige').'">';
+    $out = array();
+    $last = count($items);
+    foreach ($items as $i => $item) {
+        $name = esc_html($item['name']);
+        if ($i === $last - 1) {
+            $out[] = '<span aria-current="page">'.$name.'</span>';
+        } else {
+            $out[] = '<a href="'.esc_url($item['item']).'">'.$name.'</a>';
+        }
+    }
+    echo implode(' <span aria-hidden="true">/</span> ', $out);
+    echo '</nav>';
+}
+
+function maison_prestige_schema_jsonld(){
+    if (is_admin() || is_feed() || is_404()) return;
+    // Avoid duplicating WooCommerce product schema.
+    if (function_exists('is_product') && is_product()) return;
+
+    $site_name = get_bloginfo('name');
+    $site_url = home_url('/');
+    $logo_id = get_theme_mod('custom_logo');
+    $logo = $logo_id ? wp_get_attachment_image_src($logo_id, 'full') : false;
+    $logo_url = $logo ? $logo[0] : get_template_directory_uri().'/assets/brand/zillyfashion-logo.svg';
+    $desc = get_bloginfo('description', 'display');
+
+    $org = array(
+        '@type' => 'Organization',
+        '@id' => $site_url.'#organization',
+        'name' => $site_name,
+        'url' => $site_url,
+        'logo' => array('@type'=>'ImageObject','url'=>$logo_url),
+        'contactPoint' => array(
+            '@type' => 'ContactPoint',
+            'telephone' => '+92-339-6006280',
+            'email' => 'support@zillyfashion.com',
+            'contactType' => 'customer support',
+            'areaServed' => 'PK',
+            'availableLanguage' => array('en','ur')
+        ),
+        'address' => array(
+            '@type' => 'PostalAddress',
+            'addressLocality' => 'Lahore',
+            'addressCountry' => 'PK'
+        ),
+        'sameAs' => array(
+            'https://www.instagram.com/zillyfashions/',
+            'https://www.youtube.com/@zillyfashion'
+        )
+    );
+
+    $website = array(
+        '@type' => 'WebSite',
+        '@id' => $site_url.'#website',
+        'url' => $site_url,
+        'name' => $site_name,
+        'description' => $desc,
+        'publisher' => array('@id'=>$site_url.'#organization'),
+        'inLanguage' => 'en-PK',
+        'potentialAction' => array(
+            '@type' => 'SearchAction',
+            'target' => array(
+                '@type' => 'EntryPoint',
+                'urlTemplate' => home_url('/?s={search_term_string}&post_type=product')
+            ),
+            'query-input' => 'required name=search_term_string'
+        )
+    );
+
+    $canonical = zk_seo_canonical();
+    $page = array(
+        '@type' => is_page_template('page-contact.php') ? 'ContactPage' : 'WebPage',
+        '@id' => $canonical.'#webpage',
+        'url' => $canonical,
+        'name' => zk_seo_title(),
+        'description' => zk_seo_description(),
+        'isPartOf' => array('@id'=>$site_url.'#website'),
+        'about' => array('@id'=>$site_url.'#organization'),
+        'inLanguage' => 'en-PK'
+    );
+
+    $graph = array($org, $website, $page);
+
+    // Breadcrumbs
+    $items = zk_breadcrumb_items();
+    if (count($items) > 1) {
+        $graph[] = array(
+            '@type' => 'BreadcrumbList',
+            '@id' => $canonical.'#breadcrumb',
+            'itemListElement' => $items
+        );
+    }
+
+    // Article schema for blog posts
+    if (is_singular('post')) {
+        $post_id = get_queried_object_id();
+        $img = zk_seo_image();
+        $article = array(
+            '@type' => 'BlogPosting',
+            '@id' => $canonical.'#article',
+            'headline' => wp_strip_all_tags(get_the_title($post_id)),
+            'description' => zk_seo_description(),
+            'mainEntityOfPage' => array('@id'=>$canonical.'#webpage'),
+            'datePublished' => get_the_date('c', $post_id),
+            'dateModified' => get_the_modified_date('c', $post_id),
+            'author' => array('@type'=>'Organization','name'=>$site_name,'@id'=>$site_url.'#organization'),
+            'publisher' => array('@id'=>$site_url.'#organization'),
+            'inLanguage' => 'en-PK'
+        );
+        if ($img) $article['image'] = array($img);
+        $graph[] = $article;
+    }
+
+    echo "\n" . '<script type="application/ld+json">' . wp_json_encode(array('@context'=>'https://schema.org','@graph'=>$graph), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>' . "\n";
+}
+add_action('wp_head', 'maison_prestige_schema_jsonld', 5);
