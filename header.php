@@ -11,7 +11,7 @@
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 <a class="zk-skip-link" href="#main"><?php esc_html_e('Skip to content','maison-prestige'); ?></a>
-<?php $announcement=get_theme_mod('mp_announcement','Cash on delivery across Pakistan · Easy returns'); if($announcement): ?>
+<?php $announcement=get_theme_mod('mp_announcement','Free Shipping Across Pakistan · Open Parcel Before Payment · Extra 5% Off on JazzCash'); if($announcement): ?>
 <div class="zk-announcement"><?php echo zk_icon('truck'); ?><?php echo esc_html($announcement); ?></div>
 <?php endif; ?>
 <header class="zk-header">

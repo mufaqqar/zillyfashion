@@ -61,7 +61,7 @@ function zk_icon($name, $class = '') {
 function maison_prestige_customize($wp_customize) {
     $wp_customize->add_section('mp_home', array('title'=>__('Zilly Kids Homepage','maison-prestige'),'priority'=>30));
     $fields = array(
-        'mp_announcement'=>array('Announcement text','Cash on delivery across Pakistan · Easy returns'),
+        'mp_announcement'=>array('Announcement text','Free Shipping Across Pakistan · Open Parcel Before Payment · Extra 5% Off on JazzCash'),
         'mp_hero_eyebrow'=>array('Hero eyebrow','NEW SEASON · LITTLE LEGENDS'),
         'mp_hero_title'=>array('Hero title','Playful clothes for every little adventure'),
         'mp_hero_text'=>array('Hero text','Soft fabrics, happy colours and easy-to-wear pieces made for growing, playing and everything in between.'),

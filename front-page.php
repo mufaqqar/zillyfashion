@@ -47,9 +47,9 @@ $editorial_url=$editorial_url?:$zk_img['green'];
         <a class="zk-button zk-button--outline" href="<?php echo esc_url(home_url('/product-category/kids/girls/')); ?>">Explore girls</a>
       </div>
       <ul class="zk-hero-points">
-        <li><?php echo zk_icon('check'); ?>Cash on delivery</li>
-        <li><?php echo zk_icon('check'); ?>Soft, breathable fabrics</li>
-        <li><?php echo zk_icon('check'); ?>Easy returns</li>
+        <li><?php echo zk_icon('check'); ?>Free shipping nationwide</li>
+        <li><?php echo zk_icon('check'); ?>Open parcel before payment</li>
+        <li><?php echo zk_icon('check'); ?>Extra 5% off on JazzCash</li>
       </ul>
     </div>
     <div class="zk-hero-art zk-reveal">
